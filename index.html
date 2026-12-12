@@ -62,7 +62,7 @@
       <li>HOSxP database <strong>MySQL / MariaDB-compatible schema</strong> หรือ <strong>PostgreSQL</strong>; schema เดียวกับ HOSxP + ตาราง NCD</li>
       <li>Database account read-only/SELECT พอสำหรับ viewer; การปรับปรุงข้อมูลเพิ่มเติมต้องตรวจ backup + permissions ก่อน</li>
       <li>Optional <strong>Death Registry API</strong> + key สำหรับ “ตรวจสอบการเสียชีวิต”</li>
-      <li>Optional internet + GitHub token/repo access สำหรับ check update บน private repo</li>
+      <li>Optional internet สำหรับ check update; repo <code>mrit018/ncd-ahosi</code> เป็น public ไม่ต้องใช้ token</li>
     </ul>
 
     <h3>คำศัพท์</h3>
@@ -101,7 +101,7 @@
   --repo mrit018/ncd-ahosi `
   --pattern ncd71setup.msi `
   --dir .</code></pre>
-    <p>บน private repo ต้อง <code>gh auth login</code> + repo read access. ห้ามใส่ token ใน URL ที่แชร์หรือ commit.</p>
+    <p>repo <code>mrit018/ncd-ahosi</code> เป็น public ดาวน์โหลดได้โดยไม่ต้อง login. Source code อยู่ที่ private repo <code>mrit018/ncd-ahosi-source</code>.</p>
   </section>
 
   <section id="install-gui">
@@ -357,14 +357,8 @@ $env:API_BASE_URL = 'http://127.0.0.1:8080'</code></pre>
       <li>No release / no asset / invalid version / check failure doesn't block DB; read status.</li>
     </ol>
 
-    <h3>Private repo</h3>
-    <ul>
-      <li><code>GITHUB_TOKEN</code></li>
-      <li><code>GH_TOKEN</code></li>
-      <li><code>NCD_GITHUB_TOKEN</code></li>
-      <li>or GitHub CLI <code>gh auth login</code> + <code>gh auth token</code></li>
-    </ul>
-    <p>Token must have repository/release read access; not printed or saved by app. An existing invalid env token can override <code>gh</code> fallback; clear it if needed.</p>
+    <h3>Update repo (public)</h3>
+    <p>โปรแกรมตรวจ <code>mrit018/ncd-ahosi</code> ซึ่งเป็น public ไม่ต้องใช้ token. ถ้าต้องการกำหนด token เอง (เช่น rate limit) ใช้ <code>GITHUB_TOKEN</code>, <code>GH_TOKEN</code>, <code>NCD_GITHUB_TOKEN</code> หรือ <code>gh auth token</code>; token ไม่ถูก print/save. Source code อยู่ที่ private repo <code>mrit018/ncd-ahosi-source</code>.</p>
 
     <h3>MSI updates</h3>
     <ul>
@@ -535,7 +529,7 @@ cargo build --release
       <summary>Check for Updates says no update / check failed</summary>
       <ul>
         <li>Read status; no release, no <code>ncd.exe</code> asset, no network, no permission, invalid tag, check disabled by no processing.</li>
-        <li>Private repo token <code>GITHUB_TOKEN</code> / <code>GH_TOKEN</code> / <code>NCD_GITHUB_TOKEN</code> / <code>gh auth login</code>.</li>
+        <li>Update repo เป็น public <code>mrit018/ncd-ahosi</code>; ไม่ต้องใช้ token (token เป็นตัวเลือกเสริม)</li>
         <li>Check release tag + <code>ncd.exe</code> + <code>ncd71setup.msi</code> assets.</li>
         <li>Check current version vs latest; old EXE built before auto-update can't check.</li>
         <li>Remove <code>ncd.exe.previous</code> conflict / protect file permissions; inspect <code>apply-update.log</code>; close other <code>ncd.exe</code>.</li>
