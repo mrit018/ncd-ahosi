@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="คู่มือติดตั้งฉบับเต็ม HOSxP NCD Viewer สำหรับ Windows — ncd71setup.msi → C:\ncd71\ncd.exe">
+  <title>คู่มือติดตั้ง HOSxP NCD Viewer ฉบับเต็ม</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main">ข้ามไปเนื้อหา</a>
+<header class="hero">
+  <div class="container">
+    <p class="eyebrow">HOSxP NCD Viewer · Windows Installation Guide</p>
+    <h1>คู่มือติดตั้งฉบับเต็ม</h1>
+    <p class="lead">
+      ติดตั้ง <strong>HOSxP NCD Viewer</strong> ด้วย <code>ncd71setup.msi</code>
+      ลง <code>C:\ncd71\</code>; โปรแกรมคือ <code>C:\ncd71\ncd.exe</code>
+    </p>
+    <div class="hero-actions">
+      <a class="button primary" href="https://github.com/mrit018/ncd-ahosi/releases/latest/download/ncd71setup.msi">ดาวน์โหลด ncd71setup.msi</a>
+      <a class="button secondary" href="https://github.com/mrit018/ncd-ahosi/releases">ดู GitHub Releases</a>
+    </div>
+    <p class="small">Public downloads/docs: <code>mrit018/ncd-ahosi</code> · source code อยู่ที่ private repo <code>mrit018/ncd-ahosi-source</code></p>
+  </div>
+</header>
+
+<main id="main" class="container">
+  <section class="notice warning">
+    <strong>สำคัญ:</strong> artifact คือ <code>ncd71setup.msi</code> (Microsoft Installer)
+    ไม่ใช่ <code>ncd71setup.mis</code>. ไม่ต้องแตก ZIP; ไฟล์ชื่อและนามสกุลต้องถูกต้อง.
+  </section>
+
+  <nav class="toc" aria-label="สารบัญ">
+    <h2>สารบัญ</h2>
+    <ol>
+      <li><a href="#requirements">1. ความต้องการระบบ</a></li>
+      <li><a href="#download">2. ดาวน์โหลดไฟล์ติดตั้ง</a></li>
+      <li><a href="#install-gui">3. ติดตั้งแบบ GUI ทีละขั้น</a></li>
+      <li><a href="#install-cli">4. ติดตั้งแบบ command line</a></li>
+      <li><a href="#first-run">5. เปิดใช้ครั้งแรก + ตั้งค่าฐานข้อมูล</a></li>
+      <li><a href="#mysql">6. MySQL</a></li>
+      <li><a href="#postgresql">7. PostgreSQL</a></li>
+      <li><a href="#schema">8. HOSxP tables + permissions</a></li>
+      <li><a href="#usage">9. วิธีใช้งาน</a></li>
+      <li><a href="#cli">10. CLI <code>ncd.exe</code></a></li>
+      <li><a href="#death">11. ตรวจสอบการเสียชีวิต — Death Registry</a></li>
+      <li><a href="#update">12. อัปเดตอัตโนมัติ + version</a></li>
+      <li><a href="#uninstall">13. ถอนการติดตั้ง</a></li>
+      <li><a href="#build">14. Build from source + สร้าง MSI</a></li>
+      <li><a href="#troubleshooting">15. Troubleshooting</a></li>
+      <li><a href="#security">16. Security + ข้อมูลส่วนตัว</a></li>
+    </ol>
+  </nav>
+
+  <section id="requirements">
+    <h2>1. ความต้องการระบบ</h2>
+    <ul>
+      <li><strong>Windows 10 / 11 64-bit</strong>; สิทธิ์ Administrator สำหรับติดตั้ง per-machine</li>
+      <li>พื้นที่ว่างเพียงพอ; <code>ncd.exe</code> ประมาณ 7 MB</li>
+      <li><strong>ไม่ต้องมี GPU / OpenGL</strong> — โปรแกรมใช้ native Win32 (GDI + Common Controls) ทำงานได้บน Microsoft Basic Display Adapter และ Remote Desktop</li>
+      <li>HOSxP database <strong>MySQL / MariaDB-compatible schema</strong> หรือ <strong>PostgreSQL</strong>; schema เดียวกับ HOSxP + ตาราง NCD</li>
+      <li>Database account read-only/SELECT พอสำหรับ viewer; การปรับปรุงข้อมูลเพิ่มเติมต้องตรวจ backup + permissions ก่อน</li>
+      <li>Optional <strong>Death Registry API</strong> + key สำหรับ “ตรวจสอบการเสียชีวิต”</li>
+      <li>Optional internet + GitHub token/repo access สำหรับ check update บน private repo</li>
+    </ul>
+
+    <h3>คำศัพท์</h3>
+    <table>
+      <thead><tr><th>รายการ</th><th>ค่า</th></tr></thead>
+      <tbody>
+        <tr><td>Installer</td><td><code>ncd71setup.msi</code></td></tr>
+        <tr><td>Installation folder</td><td><code>C:\ncd71\</code></td></tr>
+        <tr><td>Application</td><td><code>C:\ncd71\ncd.exe</code></td></tr>
+        <tr><td>Database config</td><td><code>C:\ncd71\ncd-config.json</code> (เมื่อกด Save)</td></tr>
+        <tr><td>UI preference</td><td><code>C:\ncd71\ncd-rust-preferences.json</code></td></tr>
+        <tr><td>Update backup</td><td><code>C:\ncd71\ncd.exe.previous</code></td></tr>
+      </tbody>
+    </table>
+    <p>
+      Config ถูกเก็บในโฟลเดอร์ EXE ไม่ใช่ project repo. Installer ติดตั้ง
+      <code>ncd.exe</code> เท่านั้น; ไม่มี DLL กราฟิกหรือ runtime พิเศษให้ copy.
+    </p>
+  </section>
+
+  <section id="download">
+    <h2>2. ดาวน์โหลดไฟล์ติดตั้ง</h2>
+    <ol>
+      <li>เปิด <a href="https://github.com/mrit018/ncd-ahosi/releases/latest">GitHub Releases latest</a>.</li>
+      <li>ใน Assets ดาวน์โหลด <strong><code>ncd71setup.msi</code></strong>.</li>
+      <li>อย่าใช้ <code>ncd.exe</code> แทน installer ถ้าต้องการติดตั้ง; <code>ncd.exe</code> คือ app ที่ MSI จะวางไว้ <code>C:\ncd71</code>.</li>
+      <li>เก็บไฟล์ชื่อเดิม <code>ncd71setup.msi</code>; ไม่ rename เป็น <code>.mis</code> หรือ <code>.zip</code>.</li>
+      <li>ตรวจว่า download เสร็จ; ไม่เปิดไฟล์จากใน ZIP preview.</li>
+    </ol>
+
+    <h3>Direct download</h3>
+    <pre><code>https://github.com/mrit018/ncd-ahosi/releases/latest/download/ncd71setup.msi</code></pre>
+
+    <h3>หรือ GitHub CLI</h3>
+    <pre><code>gh release download `
+  --repo mrit018/ncd-ahosi `
+  --pattern ncd71setup.msi `
+  --dir .</code></pre>
+    <p>บน private repo ต้อง <code>gh auth login</code> + repo read access. ห้ามใส่ token ใน URL ที่แชร์หรือ commit.</p>
+  </section>
+
+  <section id="install-gui">
+    <h2>3. ติดตั้งแบบ GUI ทีละขั้น</h2>
+    <ol>
+      <li><strong>ดับเบิลคลิก</strong> <code>ncd71setup.msi</code>.</li>
+      <li>ถ้า Windows SmartScreen ขึ้น ตรวจว่าโหลดจาก repo ที่ถูกต้อง; ถ้าจำเป็นเลือก <em>More info → Run anyway</em>. Package ตัวนี้ยังไม่ได้อ้างว่า code-signed.</li>
+      <li><strong>User Account Control / Administrator:</strong> กด Yes; per-machine install ต้องใช้ admin; <code>.msi</code> ตอบ UAC เองไม่ได้</li>
+      <li>Setup ใช้ <code>CreateFolder</code> + <code>Permission User="[LogonUser]" GenericAll="yes"</code> บน <code>INSTALLFOLDER</code>; current user จะได้ full control <code>C:\ncd71</code> สำหรับ Save config + auto-update + backup/restore โดยไม่ต้อง elevated หลังติดตั้ง</li>
+      <li>อ่าน Welcome; กด Next.</li>
+      <li>
+        ถ้ามี Destination Folder / Location ให้ใช้ค่า default หรือตั้งเป็น:
+        <pre><code>C:\ncd71\</code></pre>
+      </li>
+      <li>กด Install.</li>
+      <li>รอจน Progress เสร็จ; กด Finish.</li>
+      <li>เปิด <code>C:\ncd71\ncd.exe</code>.</li>
+    </ol>
+
+    <div class="notice">
+      ถ้า installer มีเวอร์ชันใหม่ + เวอร์ชันเก่าติดตั้งอยู่ <strong>MajorUpgrade</strong>
+      ช่วย upgrade; ถ้าไม่ได้ ให้ Uninstall version เก่าแล้ว install version ใหม่; ไม่ใช้ force.
+    </div>
+  </section>
+
+  <section id="install-cli">
+    <h2>4. ติดตั้งแบบ command line</h2>
+    <p>เปิด <strong>PowerShell / CMD แบบ Administrator</strong>, เข้า folder ที่มี MSI.</p>
+
+    <h3>MSI verbose log</h3>
+    <pre><code>msiexec /i .\ncd71setup.msi /l*v C:\ncd71-install.log</code></pre>
+
+    <h3>Folder ที่ขอแน่นอน</h3>
+    <pre><code>msiexec /i .\ncd71setup.msi INSTALLFOLDER=C:\ncd71</code></pre>
+
+    <h3>Silent install (admin)</h3>
+    <pre><code>msiexec /i .\ncd71setup.msi /qn /norestart INSTALLFOLDER=C:\ncd71 /l*v C:\ncd71-install.log</code></pre>
+
+    <p>อย่าใช้ <code>/force</code>; ไม่มีความจำเป็น. CMD แบบ admin ใช้ <code>.\ncd71setup.msi</code> หรือ full path.</p>
+  </section>
+
+  <section id="first-run">
+    <h2>5. เปิดใช้ครั้งแรก + ตั้งค่าฐานข้อมูล</h2>
+    <p>
+      เมื่อเปิด <code>ncd.exe</code>, โปรแกรม <strong>ทดสอบการเชื่อมต่อ DB อัตโนมัติ</strong>;
+      timeout <strong>30 วินาที</strong>. ตอนนี้ <strong>ไม่จำเป็นต้องส่ง HN/VN</strong>.
+    </p>
+    <ul>
+      <li>ไม่เชื่อมต่อได้ / ค่าไม่ถูกต้อง / timeout → เปิดหน้า <strong>“เชื่อมต่อฐานข้อมูลไม่ได้”</strong></li>
+      <li>เชื่อมต่อแล้ว → เข้าหน้าค้นหา; HN/VN ว่าง; no auto-search ถ้าไม่ส่ง CLI</li>
+      <li>ต้องการแก้ไขภายหลัง: <strong><code>Tools</code> → “ตั้งค่าการเชื่อมต่อ”</strong></li>
+      <li><strong><code>Tools</code> → “Check for Updates”</strong> check update ใหม่ได้ทุกเวลา</li>
+    </ul>
+
+    <h3>Connection fields</h3>
+    <table>
+      <thead><tr><th>Field</th><th>MySQL</th><th>PostgreSQL</th></tr></thead>
+      <tbody>
+        <tr><td>Database type</td><td>MySQL</td><td>PostgreSQL</td></tr>
+        <tr><td>Host</td><td>IP / DNS เช่น <code>127.0.0.1</code>, hospital DB host</td><td>IP / DNS เช่น <code>127.0.0.1</code>, PostgreSQL host</td></tr>
+        <tr><td>Port</td><td><code>3306</code></td><td><code>5432</code></td></tr>
+        <tr><td>User</td><td>DB user + SELECT permissions</td><td>DB role + SELECT permissions</td></tr>
+        <tr><td>Password</td><td>DB password; not printed/logged by app</td><td>DB password; not printed/logged by app</td></tr>
+        <tr><td>Database name</td><td>HOSxP database</td><td>HOSxP database</td></tr>
+      </tbody>
+    </table>
+    <ol>
+      <li>เลือก DB type.</li>
+      <li>กรอก Host / Port / User / Password / Database name.</li>
+      <li>กด <strong>ทดสอบการเชื่อมต่อ</strong>.</li>
+      <li>ถ้าต้องการเก็บค่า กด <strong>บันทึกการตั้งค่า</strong>.</li>
+      <li>เมื่อ test success และ no-arg startup, เข้าหน้าค้นหา; หรือเริ่ม search ด้วย HN.</li>
+    </ol>
+    <p>
+      Save เขียน <code>ncd-config.json</code> โดยเข้ารหัส password ด้วย
+      <strong>Windows DPAPI</strong> (ผูกกับ Windows user + entropy ของโปรแกรม) เก็บเป็น
+      <code>password_enc</code> (base64) — ไฟล์ที่คัดลอกไปเครื่อง/ผู้ใช้อื่นถอดรหัสไม่ได้.
+      DPAPI เป็นการป้องกัน at-rest ไม่ได้เข้ารหัส network; และ process ที่รันด้วย user เดียวกันยังถอดได้.
+      ห้าม commit/share ไฟล์ config. ไม่ต้อง Save ถ้าต้องการกรอก password ทุกครั้ง.
+    </p>
+  </section>
+
+  <section id="mysql">
+    <h2>6. MySQL</h2>
+    <ul>
+      <li>Default port <code>3306</code>; DB user ต้อง access HOSxP schema.</li>
+      <li>Connection ใช้ <code>utf8mb4</code> + <code>SET NAMES utf8mb4</code>; server convert source encoding เช่น TIS-620 ↔ UTF-8.</li>
+      <li><code>prefer_socket=false</code>; ใช้ TCP host/port; remote DB ต้อง firewall + permission.</li>
+      <li>HOSxP tables/columns ชื่อเดิม; clinicmember NCD fields + patient + clinic + ovst + VN lookup.</li>
+      <li>Recommended viewer permission SELECT only; ไม่ต้อง INSERT/UPDATE/DELETE สำหรับ NCD viewer.</li>
+    </ul>
+  </section>
+
+  <section id="postgresql">
+    <h2>7. PostgreSQL</h2>
+    <ul>
+      <li>Default port <code>5432</code>; database + role + schema permissions.</li>
+      <li>Identifiers query lower-case; HOSxP PostgreSQL schema ต้องตรง; <code>patient.birthday</code> castable to <code>date</code>.</li>
+      <li><code>patient.sex</code> cast text; <code>'1'</code>=male / <code>'2'</code>=female matching HOSxP.</li>
+      <li>NCD + VN output cast text; <code>EXTRACT(YEAR FROM AGE(...))</code>; VN exact filter compare <code>ov.vn::text</code> equivalent output cast + bound param.</li>
+      <li><strong>NoTls:</strong> app uses <code>postgres::NoTls</code>. อย่าส่ง password ผ่าน network ที่ไม่ปลอดภัย; use local trusted DB หรือ secure TLS proxy / VPN.</li>
+      <li>Server <code>pg_hba.conf</code>, SSL requirement, schema search_path และ firewall ให้ admin ตรวจ.</li>
+    </ul>
+  </section>
+
+  <section id="schema">
+    <h2>8. HOSxP tables + permissions</h2>
+    <p>Viewer query uses original HOSxP tables. Required columns:</p>
+
+    <h3><code>patient</code></h3>
+    <ul>
+      <li><code>hn</code>, <code>pname</code>, <code>fname</code>, <code>lname</code></li>
+      <li><code>sex</code>, <code>birthday</code>, <code>cid</code></li>
+    </ul>
+
+    <h3><code>clinicmember</code></h3>
+    <ul>
+      <li><code>hn</code>, <code>clinic</code>, <code>regdate</code>, <code>lastvisit</code>, <code>next_app_date</code></li>
+      <li><code>last_hba1c_value</code>, <code>last_hba1c_date</code></li>
+      <li><code>last_fbs_value</code>, <code>last_fbs_date</code></li>
+      <li><code>last_bp_bps_value</code>, <code>last_bp_bpd_value</code>, <code>last_bp_date</code></li>
+    </ul>
+
+    <h3><code>clinic</code></h3>
+    <ul><li><code>clinic</code>, <code>name</code></li></ul>
+
+    <h3><code>ovst</code></h3>
+    <ul>
+      <li><code>hn</code>, <code>vn</code>, <code>vstdate</code>, <code>vsttime</code></li>
+      <li><code>main_dep</code>, <code>doctor</code>, <code>pttype</code></li>
+    </ul>
+
+    <h3><code>kskdepartment</code></h3><ul><li><code>depcode</code>, <code>department</code></li></ul>
+    <h3><code>doctor</code></h3><ul><li><code>code</code>, <code>name</code></li></ul>
+    <h3><code>pttype</code></h3><ul><li><code>pttype</code>, <code>name</code></li></ul>
+
+    <p>Missing optional NCD values can show <code>-</code>; missing required tables/columns cause query error. Confirm DB connection <code>SELECT 1</code> alone doesn't prove HOSxP schema.</p>
+  </section>
+
+  <section id="usage">
+    <h2>9. วิธีใช้งาน</h2>
+    <h3>ค้นหา HN</h3>
+    <ol>
+      <li>ใส่ <strong>HN</strong> (เลข HN ไม่ใช่ CID/PID).</li>
+      <li>กด 🔍 ค้นหา หรือ Enter.</li>
+      <li>เลือกแท็บ <strong>ข้อมูลพื้นฐาน</strong>.</li>
+    </ol>
+
+    <h3>แท็บข้อมูลพื้นฐาน</h3>
+    <ol>
+      <li>ชื่อ (<code>fname</code>)</li>
+      <li>นามสกุล (<code>lname</code>)</li>
+      <li>อายุ</li>
+      <li>ชื่อเต็ม</li>
+      <li>คำนำหน้า (<code>pname</code>)</li>
+      <li>เลข HN</li>
+      <li>CID</li>
+      <li>เพศ</li>
+    </ol>
+
+    <h3>แท็บคลินิก NCD</h3>
+    <ul>
+      <li>แสดง NCD registration ทุก clinic ที่ match HN</li>
+      <li>คลินิก / registration / last visit / next appointment</li>
+      <li>HbA1c + date; FBS + date; BP systolic / diastolic + date</li>
+    </ul>
+
+    <h3>VN</h3>
+    <ul>
+      <li>Checkbox <strong>แสดงประวัติ VN (+vn)</strong>.</li>
+      <li>Latest 100 VN records ordered newest first.</li>
+      <li>VN, date, time, department, doctor, payment type.</li>
+      <li>External <code>-vn &lt;VN&gt;</code> exact VN query; <code>+vn</code> recent VN; <code>-vn</code> without value recent VN.</li>
+      <li><code>-vn</code> itself doesn't replace HN; send <code>--hn</code>.</li>
+    </ul>
+
+    <h3>Font size</h3>
+    <ul>
+      <li><strong><code>A+</code></strong> +1 px; <strong><code>A−</code> / <code>A-</code></strong> −1 px.</li>
+      <li>Range <strong>10–32 px</strong>.</li>
+      <li>Value persists in <code>ncd-rust-preferences.json</code>.</li>
+    </ul>
+  </section>
+
+  <section id="cli">
+    <h2>10. CLI <code>ncd.exe</code></h2>
+    <pre><code>C:\ncd71\ncd.exe</code></pre>
+    <p>No HN/VN args = app runs + DB check + no auto-search.</p>
+
+    <h3>Named HN + exact VN</h3>
+    <pre><code>C:\ncd71\ncd.exe --hn 0000004 -vn 6912111115519</code></pre>
+    <ul>
+      <li><code>--hn</code> HN; <code>--hn=0000004</code> also accepted; <code>-hn</code>, <code>-h</code> aliases in app.</li>
+      <li><code>-vn &lt;VN&gt;</code> exact VN; <code>-vn=...</code>, <code>--vn</code>, <code>--vn=...</code> accepted.</li>
+      <li><code>-vn</code> + value sets <code>include_vn=true</code> + exact VN filter.</li>
+      <li><code>-vn</code> without value = recent VN.</li>
+      <li><code>+vn</code> = recent VN.</li>
+    </ul>
+
+    <h3>Legacy</h3>
+    <pre><code>C:\ncd71\ncd.exe 0000004
+C:\ncd71\ncd.exe 0000004 +vn</code></pre>
+
+    <h3>Sentinel example</h3>
+    <pre><code>ncd.exe --hn 0000004 -vn 6912111115519</code></pre>
+    <p>App checks DB + auto-search after connection; no second manual GUI search.</p>
+  </section>
+
+  <section id="death">
+    <h2>11. ตรวจสอบการเสียชีวิต — Death Registry API</h2>
+    <p><strong><code>Tools</code> → “เปิดฟอร์มใหม่”</strong> หรือปุ่มเปิดฟอร์มใหม่ → <strong>ปรับปรุงข้อมูล</strong>; เรื่องแรก <strong>1. ตรวจสอบการเสียชีวิต</strong>.</p>
+
+    <h3>API contract</h3>
+    <pre><code>GET {base_url}/api/v1/deaths/{pid}
+X-API-Key: {api_key}</code></pre>
+    <p>Contract verified in <code>death-registry/api/src/routes/deaths.rs</code>.</p>
+
+    <ul>
+      <li><strong>PID / CID 13 digits</strong>, ไม่ใช่ HOSxP HN. Hyphens / spaces ใช้ได้ถ้าเหลือ digits 13 ตัว.</li>
+      <li>ถ้ามีแค่ HN ต้องหา <code>patient.hn → patient.cid</code>; หรือกดใช้ CID จากผู้ป่วย; หรือกรอก PID.</li>
+      <li>Default base URL <code>http://127.0.0.1:8080</code>.</li>
+      <li>API key scope <code>deaths:read</code>; <code>deaths:pid</code> สำหรับ full PID reveal ฝั่ง server แต่ app ไม่ request <code>reveal=true</code>.</li>
+      <li>Server + database Death Registry ต้องรันแยก; app ไม่ start server.</li>
+    </ul>
+
+    <h3>Environment</h3>
+    <pre><code>$env:DEATH_API_BASE_URL = 'http://127.0.0.1:8080'
+$env:DEATH_API_KEY = 'your-api-key'
+# optional fallback:
+$env:API_BASE_URL = 'http://127.0.0.1:8080'</code></pre>
+    <p>ห้ามใส่ key ใน repo / commit. Form key stays in memory; app ไม่ print / save key.</p>
+
+    <h3>Result</h3>
+    <ul>
+      <li><strong>200 Found</strong> = Deceased; show name HN PID PID masked death date birth date age cause province sex DR code hospital id.</li>
+      <li><strong>404 NotFound</strong> = ไม่พบใน Death Registry; <strong>ไม่ได้ยืนยันว่ายังมีชีวิตแน่นอน</strong>.</li>
+      <li>400 invalid PID; 401 invalid key; 403 insufficient scope; network / response errors.</li>
+    </ul>
+  </section>
+
+  <section id="update">
+    <h2>12. อัปเดตอัตโนมัติ + version</h2>
+    <p>Current version displayed <code>vX.Y.Z</code>; package version in <code>Cargo.toml</code> + <code>Cargo.lock</code>.</p>
+
+    <h3>Runtime auto update</h3>
+    <ol>
+      <li>Check GitHub on startup; or press <strong><code>Tools</code> → Check for Updates</strong> / header Check for Updates.</li>
+      <li>GET <code>https://api.github.com/repos/mrit018/ncd-ahosi/releases/latest</code>.</li>
+      <li>Require newer SemVer tag <code>vX.Y.Z</code> / <code>X.Y.Z</code>.</li>
+      <li>Require release asset <code>ncd.exe</code>.</li>
+      <li>Download + replace + restart on Windows; current EXE backup <code>ncd.exe.previous</code>.</li>
+      <li>On copy error restore backup; helper log <code>apply-update.log</code> in temp update folder.</li>
+      <li>No release / no asset / invalid version / check failure doesn't block DB; read status.</li>
+    </ol>
+
+    <h3>Private repo</h3>
+    <ul>
+      <li><code>GITHUB_TOKEN</code></li>
+      <li><code>GH_TOKEN</code></li>
+      <li><code>NCD_GITHUB_TOKEN</code></li>
+      <li>or GitHub CLI <code>gh auth login</code> + <code>gh auth token</code></li>
+    </ul>
+    <p>Token must have repository/release read access; not printed or saved by app. An existing invalid env token can override <code>gh</code> fallback; clear it if needed.</p>
+
+    <h3>MSI updates</h3>
+    <ul>
+      <li>App self-update replaces <code>ncd.exe</code>, not necessarily full MSI reinstall.</li>
+      <li>Full installer releases also include <code>ncd71setup.msi</code>.</li>
+      <li>To update via MSI, download latest <code>ncd71setup.msi</code> + run; MajorUpgrade.</li>
+    </ul>
+
+    <h3>Automatic version + release (GitHub Actions)</h3>
+    <p><code>.github/workflows/release.yml</code> on pushes to <code>main</code>:</p>
+    <ol>
+      <li>Skip if head message contains <code>[skip release]</code>.</li>
+      <li>Increase patch version <code>X.Y.Z → X.Y.(Z+1)</code>.</li>
+      <li>Sync <code>Cargo.toml</code> + <code>Cargo.lock</code>; commit <code>chore(release): ... [skip release]</code>; push main.</li>
+      <li><code>cargo test</code>; <code>cargo build --release</code>.</li>
+      <li>Build <code>dist/ncd71setup.msi</code>.</li>
+      <li>Create tag <code>vX.Y.(Z+1)</code>; attach <code>ncd.exe</code> + <code>ncd71setup.msi</code>.</li>
+    </ol>
+  </section>
+
+  <section id="uninstall">
+    <h2>13. ถอนการติดตั้ง</h2>
+    <h3>Windows Settings</h3>
+    <p><strong>Settings → Apps → Installed apps → HOSxP NCD Viewer → Uninstall</strong>.</p>
+
+    <h3>Command line admin</h3>
+    <pre><code>msiexec /x C:\path\to\ncd71setup.msi</code></pre>
+    <p>หรือ</p>
+    <pre><code>msiexec /x {PRODUCT-CODE-GUID} /qn</code></pre>
+
+    <p>MSI removes installed <code>ncd.exe</code> it installed. It does not promise removing user data. If desired, backup then remove:</p>
+    <pre><code>C:\ncd71\ncd-config.json
+C:\ncd71\ncd-rust-preferences.json
+C:\ncd71\ncd.exe.previous
+C:\ncd71\</code></pre>
+    <p>อย่าลบ folder ทั้งหมดถ้ามีไฟล์ของคุณเอง; inspect first. Database ไม่ถูกลบ.</p>
+  </section>
+
+  <section id="build">
+    <h2>14. Build from source + สร้าง MSI</h2>
+    <h3>Requirements</h3>
+    <ul>
+      <li>Recent Rust stable + Cargo; Windows + Visual Studio Build Tools C++ components.</li>
+      <li>Git; Windows SDK / MSVC build tools for the Win32 API; no HOSxP DB needed to build.</li>
+      <li>WiX v4 or WiX v3 system, <strong>or</strong> internet portable WiX; .NET SDK optional only for WiX v4 portable.</li>
+      <li>No system-wide install performed by installer build script.</li>
+    </ul>
+
+    <pre><code>git clone https://github.com/mrit018/ncd-ahosi-source.git
+cd ncd-ahosi-source
+
+cargo test
+cargo build --release
+.\target\release\ncd.exe</code></pre>
+    <p>Source repository เป็น <strong>private</strong>; repo นี้เป็น public สำหรับคู่มือและ installer เท่านั้น</p>
+
+    <h3>Build MSI</h3>
+    <pre><code>cd C:\Zcode_project\hosxp-ncd-rs
+.\scripts\build-installer.ps1</code></pre>
+    <p>Repo cloned layout can replace <code>cd C:\Zcode_project\hosxp-ncd-rs</code> with repo root.</p>
+
+    <h3>PowerShell policy per process</h3>
+    <pre><code>powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-installer.ps1</code></pre>
+    <p>No permanent execution-policy change.</p>
+
+    <h3>Skip rebuild</h3>
+    <pre><code>.\scripts\build-installer.ps1 -SkipBuild
+.\scripts\build-installer.ps1 -SkipCargoBuild</code></pre>
+
+    <h3>Output / WiX</h3>
+    <pre><code>dist\ncd71setup.msi</code></pre>
+    <ul>
+      <li><code>installer\ncd71.wxs</code> WiX v4; <code>installer\ncd71-wix3.wxs</code> WiX v3.</li>
+      <li>Output <code>ncd71setup.msi</code>; <code>ncd.exe</code>; <code>INSTALLFOLDER=C:\ncd71</code>.</li>
+      <li>MSI <code>ProductVersion</code> reads Cargo version.</li>
+      <li>Portable WiX downloaded to project <code>.wix-temp/</code> or <code>-ToolDir</code>; no app/system installation.</li>
+    </ul>
+  </section>
+
+  <section id="troubleshooting">
+    <h2>15. Troubleshooting</h2>
+
+    <details>
+      <summary>Download name <code>.mis</code></summary>
+      <p>Download/rename correctly to <code>ncd71setup.msi</code>. <code>.mis</code> is not the Windows MSI artifact produced by this project.</p>
+    </details>
+
+    <details>
+      <summary><code>The requested operation requires elevation</code></summary>
+      <ul>
+        <li>Per-machine <code>ncd71setup.msi</code> requires Administrator at launch; run elevated <code>msiexec</code> / PowerShell, or right-click → Run as administrator; press Yes at UAC. <code>.msi</code> cannot auto-accept UAC.</li>
+        <li>Check log <code>msiexec /i ncd71setup.msi /l*v C:\ncd71-install.log</code>; folder permission / <code>Access denied</code>.</li>
+        <li>Setup grants current user <code>GenericAll</code> on <code>INSTALLFOLDER</code> (<code>C:\ncd71</code>); app Save + auto-update + backup/restore don't need elevation after install.</li>
+        <li><code>ncd.exe</code> itself doesn't require admin just to read DB; elevated run only if writing <code>C:\ncd71</code>.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary>Cannot open <code>C:\ncd71\ncd.exe</code></summary>
+      <ul>
+        <li>Installation didn't finish / no admin.</li>
+        <li>Installed another <code>INSTALLFOLDER</code>; inspect msiexec log + Apps.</li>
+        <li>Repair install or uninstall + reinstall latest <code>ncd71setup.msi</code>.</li>
+        <li>Find EXE with <code>Get-ChildItem C:\ncd71\ncd.exe</code>.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary>เปิดโปรแกรมแล้วหน้าต่างไม่ขึ้น (ไม่มี GPU / RDP)</summary>
+      <ul>
+        <li>โปรแกรมนี้ใช้ native Win32 GDI ไม่ต้องใช้ OpenGL/GPU/Mesa DLL</li>
+        <li>ตรวจว่า process <code>ncd.exe</code> ยังทำงานและมีหน้าต่าง: <code>Get-Process ncd | Select-Object Id,MainWindowTitle,MainWindowHandle,Responding</code></li>
+        <li>ถ้าไม่มี process: ดูว่าเปิดไฟล์ถูกตัว, ไม่มี antivirus บล็อก, และมีสิทธิ์อ่าน <code>C:\ncd71</code></li>
+        <li>ถ้ามีหน้าต่างแต่ถูกซ่อน: กด Alt+Tab / ตรวจ <code>MainWindowHandle</code></li>
+        <li>อย่าใช้ <code>Start-Process</code> แบบไม่มีสิทธิ์กับโปรแกรมที่ elevated; ใช้ระดับสิทธิ์เดียวกัน</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary>เปิด ncd.exe ซ้ำ — ตัวเก่าถูกปิดหรือไม่</summary>
+      <ul>
+        <li>โปรแกรมบังคับ single instance: ก่อนเปิดหน้าต่างจะหา process ชื่อ <code>ncd.exe</code> ทั้งหมด แล้วส่ง <code>TerminateProcess</code> ตาม PID (ยกเว้นตัวเอง) พร้อม named mutex กันเปิดพร้อมกัน</li>
+        <li>ถ้า PID เก่าเป็น elevated และตัวใหม่ไม่มีสิทธิ์ จะแสดงรายการ PID แล้วไม่เปิดหน้าต่างซ้ำ — ปิดด้วย Task Manager แบบ Administrator</li>
+        <li>ไม่ได้ kill process ชื่ออื่น; เทียบชื่อไฟล์ executable ของตัวเองเท่านั้น</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary>Connection test failed / timeout / schema errors</summary>
+      <ul>
+        <li>Read exact status in app; 30s connection timeout separate from SQL schema errors.</li>
+        <li>Check host port firewall VPN DNS; MySQL 3306 PostgreSQL 5432.</li>
+        <li>Check user/password/database + SELECT permissions.</li>
+        <li><code>SELECT 1</code> success doesn't verify HOSxP tables/columns.</li>
+        <li>Check required tables + <code>clinicmember</code> NCD + <code>ovst</code> + <code>patient</code> fields.</li>
+        <li>PostgreSQL check schema + NoTls + <code>pg_hba</code> + SSL proxy.</li>
+        <li>Tools → ตั้งค่าการเชื่อมต่อ; test then save.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary>No patient / VN / NCD result</summary>
+      <ul>
+        <li>HN not CID; trim; check <code>clinicmember</code> + <code>patient</code> join.</li>
+        <li>No NCD registration → no patient result in this viewer.</li>
+        <li>VN exact check <code>-vn</code> value + HN; recent VN check <code>+vn</code>.</li>
+        <li>Empty NCD fields show <code>-</code>, not proof of no clinical history.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary>PowerShell cannot run <code>.ps1</code></summary>
+      <pre><code>powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-installer.ps1</code></pre>
+      <p>Per-process only.</p>
+    </details>
+
+    <details>
+      <summary>WiX not found</summary>
+      <ul>
+        <li>WiX v4 <code>wix</code>, WiX v3 <code>candle</code> + <code>light</code>, or portable WiX3.</li>
+        <li>Check internet to GitHub + NuGet if auto-download.</li>
+        <li>Check .NET SDK only if using WiX4 portable.</li>
+        <li>Check <code>-ToolDir</code>, <code>-Output</code>, <code>-WixVersion</code>.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary>Check for Updates says no update / check failed</summary>
+      <ul>
+        <li>Read status; no release, no <code>ncd.exe</code> asset, no network, no permission, invalid tag, check disabled by no processing.</li>
+        <li>Private repo token <code>GITHUB_TOKEN</code> / <code>GH_TOKEN</code> / <code>NCD_GITHUB_TOKEN</code> / <code>gh auth login</code>.</li>
+        <li>Check release tag + <code>ncd.exe</code> + <code>ncd71setup.msi</code> assets.</li>
+        <li>Check current version vs latest; old EXE built before auto-update can't check.</li>
+        <li>Remove <code>ncd.exe.previous</code> conflict / protect file permissions; inspect <code>apply-update.log</code>; close other <code>ncd.exe</code>.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary>Death check</summary>
+      <ul>
+        <li>PID/CID 13 digits not HN.</li>
+        <li>Base URL + X-API-Key + scope + server health.</li>
+        <li>404 isn't proof of living; 401 key; 403 scope; 400 invalid.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section id="security">
+    <h2>16. Security + ข้อมูลส่วนตัว</h2>
+    <ul>
+      <li>Do not commit DB password / Death API key / GitHub token / patient data.</li>
+      <li><code>ncd-config.json</code> + <code>ncd-rust-preferences.json</code> are local; DB password is DPAPI-encrypted when saved (user-scoped, at-rest only).</li>
+      <li>Protect <code>C:\ncd71\</code>, backups, logs, MSI download + GitHub access.</li>
+      <li>Use least-privilege SELECT account; backup + test before any adjustment feature that writes.</li>
+      <li>No app printing DB password, GitHub token, Death key; app doesn't print PID errors; some returned patient fields can contain sensitive data on screen.</li>
+      <li>Source repo <code>.gitignore</code> excludes local config / exe / msi / build artifacts; verify no secrets in commit.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <p><a href="https://github.com/mrit018/ncd-ahosi">mrit018/ncd-ahosi</a> · HOSxP NCD Viewer · คู่มือติดตั้งฉบับเต็ม</p>
+    <p><a href="https://github.com/mrit018/ncd-ahosi/releases/latest/download/ncd71setup.msi">ncd71setup.msi</a> · <code>C:\ncd71\ncd.exe</code></p>
+  </footer>
+</main>
+</body>
+</html>
