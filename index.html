@@ -381,6 +381,16 @@ $env:API_BASE_URL = 'http://127.0.0.1:8080'</code></pre>
       <li>Generate <code>dist/version.json</code> (<code>version</code>, <code>exe_url</code>, <code>msi_url</code>, <code>sha256</code>).</li>
       <li>Create tag <code>vX.Y.(Z+1)</code>; attach <code>ncd.exe</code> + <code>ncd71setup.msi</code> + <code>version.json</code>.</li>
     </ol>
+
+    <h3>สำหรับผู้ดูแล — ออกรุ่นใหม่</h3>
+    <ol>
+      <li>แก้โค้ด + รัน <code>cargo fmt --check</code>, <code>cargo test</code>, <code>cargo clippy --all-targets -- -D warnings</code>, <code>cargo build --release</code>.</li>
+      <li>commit ปกติ (ไม่ใส่ <code>[skip release]</code>) แล้ว push <code>main</code>.</li>
+      <li>รอ CI ผ่านทุก step; ตรวจว่า release มี <code>ncd.exe</code>, <code>ncd71setup.msi</code>, <code>version.json</code> และ SHA256 ตรงกัน.</li>
+      <li>แก้เฉพาะเอกสาร ใช้ <code>[skip release]</code> เพื่อไม่ bump version.</li>
+      <li>ถ้าต้องการ minor/major เช่น <code>0.2.0</code> ให้ตั้ง version ก่อนหน้าเป็น <code>0.1.99</code> ก่อน push.</li>
+      <li>ถ้า release มีปัญหา ให้ออก patch ใหม่ ไม่ใช้ tag เดิมซ้ำ; เครื่องผู้ใช้มี <code>ncd.exe.previous</code> สำหรับ rollback ในเครื่อง.</li>
+    </ol>
   </section>
 
   <section id="uninstall">
