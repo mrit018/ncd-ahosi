@@ -481,7 +481,7 @@ cargo build --release
       <summary>เปิด ncd.exe ซ้ำ — ตัวเก่าถูกปิดหรือไม่</summary>
       <ul>
         <li>โปรแกรมบังคับ single instance: ก่อนเปิดหน้าต่างจะหา process ชื่อ <code>ncd.exe</code> ทั้งหมด แล้วส่ง <code>TerminateProcess</code> ตาม PID (ยกเว้นตัวเอง) พร้อม named mutex กันเปิดพร้อมกัน</li>
-        <li>ถ้า PID เก่าเป็น elevated และตัวใหม่ไม่มีสิทธิ์ จะแสดงรายการ PID แล้วไม่เปิดหน้าต่างซ้ำ — ปิดด้วย Task Manager แบบ Administrator</li>
+        <li>ถ้า PID เก่าเป็น elevated และตัวใหม่ไม่มีสิทธิ์ จะนำหน้าต่างเดิม (หน้าตั้งค่าก่อน) ขึ้นมาแทน และไม่เปิดหน้าต่างซ้ำ; ถ้าหน้าต่างเดิมไม่พบจะแสดงรายการ PID</li>
         <li>ไม่ได้ kill process ชื่ออื่น; เทียบชื่อไฟล์ executable ของตัวเองเท่านั้น</li>
       </ul>
     </details>
