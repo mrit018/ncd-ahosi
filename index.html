@@ -346,6 +346,21 @@ $env:API_BASE_URL = 'http://127.0.0.1:8080'</code></pre>
       <li><strong>404 NotFound</strong> = ไม่พบใน Death Registry; <strong>ไม่ได้ยืนยันว่ายังมีชีวิตแน่นอน</strong>.</li>
       <li>400 invalid PID; 401 invalid key; 403 insufficient scope; network / response errors.</li>
     </ul>
+    <h3>แจ้งปัญหา / ขอฟังก์ชันใหม่ (Mantis API)</h3>
+    <p>ปุ่ม <strong>Mantis</strong> บนแบนเนอร์หัว → เมนู <em>แจ้งปัญหาการใช้งาน</em>, <em>ขอฟังก์ชันใหม่</em>, <em>ตั้งค่า Mantis API URL...</em></p>
+    <p>กรอกสรุป + รายละเอียด แล้วโปรแกรมส่ง <code>POST</code> JSON ไปยัง API URL ที่ตั้งไว้:</p>
+    <pre><code>POST &lt;mantis_api_url&gt;
+Content-Type: application/json
+Authorization: &lt;token&gt;   # optional
+
+{"summary":"...","description":"...","category":"Bug",
+ "source":"hosxp-ncd-rs","app_version":"0.1.x","os":"windows","database_kind":"MySQL"}</code></pre>
+    <ul>
+      <li>ตั้งค่า URL ที่ <strong>Tools → ตั้งค่าการเชื่อมต่อ → Mantis API URL</strong> (เก็บใน <code>ncd-config.json</code>) หรือใช้ env <code>NCD_MANTIS_API_URL</code></li>
+      <li>Token (ถ้ามี) อ่านจาก <code>NCD_MANTIS_TOKEN</code> หรือ <code>MANTIS_API_TOKEN</code>; ไม่บันทึก/print</li>
+      <li>2xx = สำเร็จ; status อื่นจะแสดง HTTP status + ข้อความตอบกลับ (ตัดความยาว)</li>
+      <li>ไม่ส่ง HN/CID/รหัสผ่าน/ข้อมูลผู้ป่วยอัตโนมัติ — ส่งเฉพาะ version, OS, ชนิด DB และข้อความที่ผู้ใช้กรอก</li>
+    </ul>
   </section>
 
   <section id="update">
