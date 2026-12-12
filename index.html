@@ -258,9 +258,11 @@
       <li>ชื่อเต็ม</li>
       <li>คำนำหน้า (<code>pname</code>)</li>
       <li>เลข HN</li>
+      <li>VN ล่าสุด (วันที่)</li>
       <li>CID</li>
       <li>เพศ</li>
     </ol>
+    <p>ข้อมูลผู้ป่วย (ชื่อ/นามสกุล/อายุ/HN/VN ล่าสุด/CID) แสดงได้แม้ HN ยังไม่ลงทะเบียน NCD ใน <code>clinicmember</code>; แท็บ NCD จะว่างและแจ้งสถานะไว้</p>
 
     <h3>แท็บคลินิก NCD</h3>
     <ul>
@@ -348,17 +350,18 @@ $env:API_BASE_URL = 'http://127.0.0.1:8080'</code></pre>
 
     <h3>Runtime auto update</h3>
     <ol>
-      <li>Check GitHub on startup; or press <strong><code>Tools</code> → Check for Updates</strong> / header Check for Updates.</li>
-      <li>GET <code>https://api.github.com/repos/mrit018/ncd-ahosi/releases/latest</code>.</li>
-      <li>Require newer SemVer tag <code>vX.Y.Z</code> / <code>X.Y.Z</code>.</li>
-      <li>Require release asset <code>ncd.exe</code>.</li>
+      <li>Check on startup; or press <strong><code>Tools</code> → Check for Updates</strong> / header Check for Updates.</li>
+      <li>GET <code>https://github.com/mrit018/ncd-ahosi/releases/latest/download/version.json</code> (JSON manifest).</li>
+      <li>Manifest มี <code>version</code>, <code>exe_url</code>, <code>sha256</code>; อัปเดตเมื่อ version ใหม่กว่าเท่านั้น.</li>
+      <li>ดาวน์โหลด <code>ncd.exe</code> จาก <code>exe_url</code> แล้วตรวจ <code>sha256</code> ก่อนแทนไฟล์.</li>
+      <li>ไม่ใช้ GitHub API / token / <code>gh</code> CLI; กำหนด URL เองได้ด้วย <code>NCD_UPDATE_MANIFEST_URL</code>.</li>
       <li>Download + replace + restart on Windows; current EXE backup <code>ncd.exe.previous</code>.</li>
       <li>On copy error restore backup; helper log <code>apply-update.log</code> in temp update folder.</li>
-      <li>No release / no asset / invalid version / check failure doesn't block DB; read status.</li>
+      <li>No manifest / no network / invalid JSON / hash mismatch doesn't block DB; read status.</li>
     </ol>
 
     <h3>Update repo (public)</h3>
-    <p>โปรแกรมตรวจ <code>mrit018/ncd-ahosi</code> ซึ่งเป็น public ไม่ต้องใช้ token. ถ้าต้องการกำหนด token เอง (เช่น rate limit) ใช้ <code>GITHUB_TOKEN</code>, <code>GH_TOKEN</code>, <code>NCD_GITHUB_TOKEN</code> หรือ <code>gh auth token</code>; token ไม่ถูก print/save. Source code อยู่ที่ private repo <code>mrit018/ncd-ahosi-source</code>.</p>
+    <p>โปรแกรมตรวจ manifest จาก <code>mrit018/ncd-ahosi</code> ซึ่งเป็น public ไม่ต้องใช้ token. Source code อยู่ที่ private repo <code>mrit018/ncd-ahosi-source</code>.</p>
 
     <h3>MSI updates</h3>
     <ul>
@@ -375,7 +378,8 @@ $env:API_BASE_URL = 'http://127.0.0.1:8080'</code></pre>
       <li>Sync <code>Cargo.toml</code> + <code>Cargo.lock</code>; commit <code>chore(release): ... [skip release]</code>; push main.</li>
       <li><code>cargo test</code>; <code>cargo build --release</code>.</li>
       <li>Build <code>dist/ncd71setup.msi</code>.</li>
-      <li>Create tag <code>vX.Y.(Z+1)</code>; attach <code>ncd.exe</code> + <code>ncd71setup.msi</code>.</li>
+      <li>Generate <code>dist/version.json</code> (<code>version</code>, <code>exe_url</code>, <code>msi_url</code>, <code>sha256</code>).</li>
+      <li>Create tag <code>vX.Y.(Z+1)</code>; attach <code>ncd.exe</code> + <code>ncd71setup.msi</code> + <code>version.json</code>.</li>
     </ol>
   </section>
 
@@ -488,6 +492,17 @@ cargo build --release
         <li>ถ้าไม่มี process: ดูว่าเปิดไฟล์ถูกตัว, ไม่มี antivirus บล็อก, และมีสิทธิ์อ่าน <code>C:\ncd71</code></li>
         <li>ถ้ามีหน้าต่างแต่ถูกซ่อน: กด Alt+Tab / ตรวจ <code>MainWindowHandle</code></li>
         <li>อย่าใช้ <code>Start-Process</code> แบบไม่มีสิทธิ์กับโปรแกรมที่ elevated; ใช้ระดับสิทธิ์เดียวกัน</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary>ค้นหาแล้วไม่แสดงชื่อ / HN / VN / CID</summary>
+      <ul>
+        <li>ต้องกรอก <strong>HN</strong> แล้วกดค้นหา (หรือเปิดด้วย <code>--hn</code>) — โปรแกรมไม่ทราบผู้ป่วยก่อนได้รับ HN</li>
+        <li>ตั้งแต่ v0.1.16 ข้อมูลชื่อ/นามสกุล/อายุ/HN/VN ล่าสุด/CID แสดงแม้ HN ยังไม่ลงทะเบียน NCD; แท็บ NCD จะว่างและแจ้ง “ยังไม่ลงทะเบียน NCD”</li>
+        <li>ถ้าขึ้น “ไม่พบเลข HN นี้ในทะเบียนผู้ป่วย” ให้ตรวจ HN และสิทธิ์อ่านตาราง <code>patient</code></li>
+        <li>ถ้าขึ้น error NCD แต่ข้อมูลผู้ป่วยยังแสดง ให้ตรวจคอลัมน์ <code>clinicmember</code> ตามหัวข้อ schema</li>
+        <li>ประวัติ VN ทั้งหมดต้องเปิดตัวเลือก <strong>แสดงประวัติ VN (+vn)</strong>; แถว “VN ล่าสุด” แสดงเสมอ</li>
       </ul>
     </details>
 
