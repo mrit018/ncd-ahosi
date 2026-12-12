@@ -358,6 +358,8 @@ Authorization: &lt;token&gt;   # optional
     <ul>
       <li>ตั้งค่า URL ที่ <strong>Tools → ตั้งค่าการเชื่อมต่อ → Mantis API URL</strong> (เก็บใน <code>ncd-config.json</code>) หรือใช้ env <code>NCD_MANTIS_API_URL</code></li>
       <li>Token (ถ้ามี) อ่านจาก <code>NCD_MANTIS_TOKEN</code> หรือ <code>MANTIS_API_TOKEN</code>; ไม่บันทึก/print</li>
+      <li>หรือบันทึก token แบบ DPAPI ใน <code>ncd-config.json</code> ผ่านช่อง <strong>Mantis token</strong> ในหน้าตั้งค่า</li>
+      <li><strong>ส่ง error อัตโนมัติ</strong> (เปิดเป็นค่าเริ่มต้น): error ทุกครั้งจะ POST เป็น Bug report พร้อม source/version/OS/ชนิด DB/ข้อความ error; เลข 13 หลักถูก redact, ข้อความซ้ำถูกกัน 10 นาที, สูงสุด 50 ครั้ง/รอบ, และข้ามข้อความ validation ที่ขึ้นต้นด้วย “กรุณา”</li>
       <li>2xx = สำเร็จ; status อื่นจะแสดง HTTP status + ข้อความตอบกลับ (ตัดความยาว)</li>
       <li>ไม่ส่ง HN/CID/รหัสผ่าน/ข้อมูลผู้ป่วยอัตโนมัติ — ส่งเฉพาะ version, OS, ชนิด DB และข้อความที่ผู้ใช้กรอก</li>
     </ul>
