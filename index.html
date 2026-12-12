@@ -457,6 +457,20 @@ cargo build --release
     </details>
 
     <details>
+      <summary>เปิด <code>ncd.exe</code> แล้วขึ้น <code>The requested operation requires elevation</code></summary>
+      <ul>
+        <li>สาเหตุ: มีค่า <code>RUNASADMIN</code> ใน Compatibility Flags ของ <code>ncd.exe</code> (ติ๊ก "Run this program as an administrator" ไว้) ทำให้ทุกครั้งที่เปิด Windows พยายามยกระดับสิทธิ์; ถ้า UAC ถูกยกเลิก จะได้ error นี้และโปรแกรมไม่เริ่มทำงาน</li>
+        <li>แก้: คลิกขวา <code>C:\ncd71\ncd.exe</code> → Properties → Compatibility → เอาติ๊ก "Run this program as an administrator" ออก → OK</li>
+        <li>หรือสั่งใน PowerShell:</li>
+      </ul>
+      <pre><code>Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers' -Name 'C:\ncd71\ncd.exe' -ErrorAction SilentlyContinue</code></pre>
+      <ul>
+        <li>ตั้งแต่ <strong>v0.1.15</strong> เป็นต้นไป เมื่อโปรแกรมเริ่มทำงานได้ (กด Yes ที่ UAC หนึ่งครั้ง) จะลบค่า <code>RUNASADMIN</code> ของตัวเองให้อัตโนมัติ</li>
+        <li>ไม่เกี่ยวกับสิทธิ์ฐานข้อมูล: <code>ncd.exe</code> ใช้สิทธิ์ผู้ใช้ปกติ ไม่ต้อง Run as administrator</li>
+      </ul>
+    </details>
+
+    <details>
       <summary>Cannot open <code>C:\ncd71\ncd.exe</code></summary>
       <ul>
         <li>Installation didn't finish / no admin.</li>
