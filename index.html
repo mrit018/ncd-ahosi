@@ -316,6 +316,7 @@ C:\ncd71\ncd.exe 0000004 +vn</code></pre>
     <h2>11. ตรวจสอบการเสียชีวิต — Death Registry API</h2>
     <p><strong>ปุ่ม “ทะเบียนผู้เสียชีวิต”</strong> บนหน้าหลัก → เรื่องแรก <strong>1. ตรวจสอบการเสียชีวิต</strong>.</p>
     <p>ปุ่ม <strong>ปิด</strong> (มุมขวาล่างของฟอร์ม) กลับสู่หน้าหลัก; ปุ่ม <strong>X</strong> ของหน้าต่างก็ปิดได้เช่นกัน</p>
+    <p>เปิด <strong>ตรวจสอบการเสียชีวิตอัตโนมัติเมื่อเปิดฟอร์ม</strong> ได้; โปรแกรมจำค่าไว้ใน <code>ncd-rust-preferences.json</code> และจะเรียก API ทันทีเมื่อเปิดฟอร์มถ้ามี PID/CID + X-API-Key</p>
 
     <h3>API contract</h3>
     <pre><code>GET {base_url}/api/v1/deaths/{pid}
