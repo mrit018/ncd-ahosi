@@ -305,6 +305,8 @@
       <li>ถ้ามีอยู่แล้ว → ผ่านทันที ไม่มีกล่องยืนยัน; ถ้าข้อมูลต่างจะแจ้งใน status</li>
       <li><strong>Tools → อัปเดต/เขียนทับโมดูล NCD ใน HOSxP...</strong> สำหรับเขียนทับด้วยข้อมูลใหม่</li>
       <li>คัดลอก <code>NCDLauncherForm</code> จาก <code>xe_app_script_id = 30</code></li>
+      <li><strong>xe_table_script (ovst):</strong> ถ้ามี <code>table_name = 'ovst'</code> อยู่แล้ว → ไม่เพิ่ม/ไม่แก้ไข</li>
+      <li>ถ้ายังไม่มี → เพิ่มอัตโนมัติ id = MAX + 1, <code>table_op = 4</code>, <code>run_before = 'Y'</code>, ชี้ไปที่โมดูลที่ติดตั้ง</li>
       <li>ใช้ transaction, สำรองข้อมูลเดิม, ตรวจ row/bytes/SHA-256 ก่อน commit</li>
       <li>ต้องเป็น MySQL/MariaDB + InnoDB; ไม่มี trigger; source id 30 ต้องมี</li>
       <li>หลังติดตั้ง/อัปเดตต้อง restart HOSxP และควรสำรองฐานข้อมูลก่อน</li>
