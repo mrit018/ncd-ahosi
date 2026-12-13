@@ -48,6 +48,7 @@
       <li><a href="#update">12. อัปเดตอัตโนมัติ + version</a></li>
       <li><a href="#uninstall">13. ถอนการติดตั้ง</a></li>
       <li><a href="#build">14. Build from source + สร้าง MSI</a></li>
+      <li><a href="#screenshots">ภาพหน้าจอโปรแกรม</a></li>
       <li><a href="#troubleshooting">15. Troubleshooting</a></li>
       <li><a href="#security">16. Security + ข้อมูลส่วนตัว</a></li>
     </ol>
@@ -297,6 +298,16 @@
       <li><code>-vn</code> itself doesn't replace HN; send <code>--hn</code>.</li>
     </ul>
 
+    <h3>ติดตั้ง/อัปเดตโมดูล NCD ใน HOSxP</h3>
+    <ul>
+      <li><strong>Tools → ติดตั้ง/อัปเดตโมดูล NCD ใน HOSxP</strong></li>
+      <li>คัดลอก <code>NCDLauncherForm</code> จาก <code>xe_app_script_id = 30</code></li>
+      <li>ถ้ายังไม่มี → เพิ่ม id ใหม่ + source 18 แถว; ถ้ามี → เขียนทับ</li>
+      <li>ใช้ transaction, สำรองข้อมูลเดิม, ตรวจ row/bytes/SHA-256 ก่อน commit</li>
+      <li>ต้องเป็น MySQL/MariaDB + InnoDB; ไม่มี trigger; source id 30 ต้องมี</li>
+      <li>หลังติดตั้งต้อง restart HOSxP และควรสำรองฐานข้อมูลก่อน</li>
+    </ul>
+
     <h3>Font size</h3>
     <ul>
       <li><strong><code>A+</code></strong> +1 px; <strong><code>A−</code> / <code>A-</code></strong> −1 px.</li>
@@ -487,6 +498,33 @@ cargo build --release
       <li>MSI <code>ProductVersion</code> reads Cargo version.</li>
       <li>Portable WiX downloaded to project <code>.wix-temp/</code> or <code>-ToolDir</code>; no app/system installation.</li>
     </ul>
+  </section>
+
+  <section id="screenshots">
+    <h2>ภาพหน้าจอโปรแกรม</h2>
+    <p class="meta">ภาพจากตัวอย่าง/test data; ไม่มีข้อมูลผู้ป่วยจริง (CID ถูกปิด)</p>
+    <div class="shots">
+      <figure class="shot">
+        <img src="images/main.png" alt="หน้าหลัก HOSxP NCD Viewer" loading="lazy">
+        <figcaption><strong>หน้าหลัก</strong> — ค้นหา HN, ปุ่มทะเบียนผู้เสียชีวิต, ตรวจตายอัตโนมัติ, แท็บข้อมูลพื้นฐาน/NCD/แจ้งเตือน</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="images/alerts.png" alt="แท็บแจ้งเตือน 4x4" loading="lazy">
+        <figcaption><strong>แท็บแจ้งเตือน</strong> — การ์ด 4 × 4 สำหรับนัดหมาย, HbA1c, FBS, ความดัน และข้อมูลผู้ป่วย</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="images/settings.png" alt="หน้าตั้งค่าฐานข้อมูลและ API" loading="lazy">
+        <figcaption><strong>ตั้งค่าฐานข้อมูล</strong> — MySQL/PostgreSQL, Mantis API, SQL/Message API (ตัวอย่างค่าสมมติ)</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="images/death-registry.png" alt="ฟอร์มทะเบียนผู้เสียชีวิต" loading="lazy">
+        <figcaption><strong>ทะเบียนผู้เสียชีวิต</strong> — ตรวจ Death Registry API, auto-check และปุ่มปิด</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="images/mantis-report.png" alt="ฟอร์มแจ้งปัญหา Mantis" loading="lazy">
+        <figcaption><strong>แจ้งปัญหา / ขอฟังก์ชันใหม่</strong> — ส่ง POST ไป Mantis API</figcaption>
+      </figure>
+    </div>
   </section>
 
   <section id="troubleshooting">

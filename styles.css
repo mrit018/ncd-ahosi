@@ -112,6 +112,37 @@ details {
 }
 summary { cursor: pointer; color: var(--brand-dark); font-weight: 650; }
 summary code { font-weight: normal; }
+
+.shots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 18px;
+  margin-top: 16px;
+}
+.shot {
+  margin: 0;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+  box-shadow: 0 4px 14px rgba(13, 99, 134, .06);
+}
+.shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #f7fafc;
+}
+.shot figcaption {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: .9rem;
+  line-height: 1.5;
+}
+.shot figcaption strong { color: var(--brand-dark); }
+
 footer { color: var(--muted); text-align: center; padding: 28px 0; }
 
 @media (max-width: 720px) {
