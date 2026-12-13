@@ -370,7 +370,7 @@ X-API-Key: {api_key}</code></pre>
 $env:DEATH_API_KEY = 'your-api-key'
 # optional fallback:
 $env:API_BASE_URL = 'http://127.0.0.1:8080'</code></pre>
-    <p>ห้ามใส่ key ใน repo / commit. Form key stays in memory; app ไม่ print / save key.</p>
+    <p>ห้ามใส่ key ใน repo / commit. Key ที่บันทึกใน <code>ncd-config.json</code> จะถูกเข้ารหัส DPAPI และ <strong>ไม่แสดงในหน้าจอ</strong>; ช่อง X-API-Key ในฟอร์มใช้สำหรับ override ชั่วคราวเท่านั้น</p>
 
     <h3>Result</h3>
     <ul>
