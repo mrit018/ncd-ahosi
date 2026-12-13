@@ -45,6 +45,7 @@
       <li><a href="#usage">9. วิธีใช้งาน</a></li>
       <li><a href="#cli">10. CLI <code>ncd.exe</code></a></li>
       <li><a href="#death">11. ตรวจสอบการเสียชีวิต — Death Registry</a></li>
+      <li><a href="#doctor-assist">ส่งข้อมูลไป Doctor Assist</a></li>
       <li><a href="#update">12. อัปเดตอัตโนมัติ + version</a></li>
       <li><a href="#uninstall">13. ถอนการติดตั้ง</a></li>
       <li><a href="#build">14. Build from source + สร้าง MSI</a></li>
@@ -300,12 +301,13 @@
 
     <h3>ติดตั้ง/อัปเดตโมดูล NCD ใน HOSxP</h3>
     <ul>
-      <li><strong>Tools → ติดตั้ง/อัปเดตโมดูล NCD ใน HOSxP</strong></li>
+      <li><strong>Tools → ติดตั้งโมดูล NCD ใน HOSxP (ถ้ายังไม่มี)</strong></li>
+      <li>ถ้ามีอยู่แล้ว → ผ่านทันที ไม่มีกล่องยืนยัน; ถ้าข้อมูลต่างจะแจ้งใน status</li>
+      <li><strong>Tools → อัปเดต/เขียนทับโมดูล NCD ใน HOSxP...</strong> สำหรับเขียนทับด้วยข้อมูลใหม่</li>
       <li>คัดลอก <code>NCDLauncherForm</code> จาก <code>xe_app_script_id = 30</code></li>
-      <li>ถ้ายังไม่มี → เพิ่ม id ใหม่ + source 18 แถว; ถ้ามี → เขียนทับ</li>
       <li>ใช้ transaction, สำรองข้อมูลเดิม, ตรวจ row/bytes/SHA-256 ก่อน commit</li>
       <li>ต้องเป็น MySQL/MariaDB + InnoDB; ไม่มี trigger; source id 30 ต้องมี</li>
-      <li>หลังติดตั้งต้อง restart HOSxP และควรสำรองฐานข้อมูลก่อน</li>
+      <li>หลังติดตั้ง/อัปเดตต้อง restart HOSxP และควรสำรองฐานข้อมูลก่อน</li>
     </ul>
 
     <h3>Font size</h3>
@@ -390,6 +392,42 @@ Authorization: &lt;token&gt;   # optional
       <li>2xx = สำเร็จ; status อื่นจะแสดง HTTP status + ข้อความตอบกลับ (ตัดความยาว)</li>
       <li>ไม่ส่ง HN/CID/รหัสผ่าน/ข้อมูลผู้ป่วยอัตโนมัติ — ส่งเฉพาะ version, OS, ชนิด DB และข้อความที่ผู้ใช้กรอก</li>
     </ul>
+  </section>
+
+  <section id="doctor-assist">
+    <h2>ส่งข้อมูลไป Doctor Assist (HIS → Doctor Assist)</h2>
+    <p>ปุ่ม <strong>ส่ง Doctor Assist</strong> บนแบนเนอร์หัว หรือ <strong>Tools → ส่งข้อมูลไป Doctor Assist...</strong></p>
+    <p>ส่งข้อมูลผู้ป่วย + Encounter ล่าสุดไปยัง <code>POST /patients/history</code> ตามเอกสาร Doctor Assist API v1.0</p>
+
+    <h3>การตั้งค่า</h3>
+    <ul>
+      <li><strong>Base URL</strong> — PRD <code>https://doctor-assist.moph.go.th/doctor_assist_api/v1</code>; UAT <code>https://uat-doctorassist.inet.co.th/doctor_assist_api/v1</code></li>
+      <li><strong>client-id</strong> + <strong>secret-key</strong> — จากทีม Doctor Assist</li>
+      <li><strong>hcode</strong> — ตัวเลข 5 หลัก</li>
+      <li><strong>ชื่อโรงพยาบาล</strong> — ส่งเป็น <code>display</code></li>
+      <li>secret-key เข้ารหัสด้วย Windows DPAPI ใน <code>ncd-config.json</code></li>
+    </ul>
+
+    <h3>Payload ที่ส่ง</h3>
+    <ul>
+      <li>Organization: hcode + ชื่อโรงพยาบาล + agent/version</li>
+      <li>Patient: CID 13 หลัก, HN, ชื่อ-นามสกุลไทย, เพศ, วันเกิด</li>
+      <li>Encounter ล่าสุด: VN, สถานะ finished, class AMB, เวลาเริ่มแบบ UTC</li>
+      <li><strong>ไม่ส่ง</strong> <code>scope: "ALL"</code> เพราะเป็น full replace และจะลบ Encounter อื่นใน Doctor Assist</li>
+      <li><strong>ยังไม่ส่ง</strong> ICD/ยา/Lab/Vital/ค่าใช้จ่าย/นัดหมาย และชื่อภาษาอังกฤษ (HOSxP ไม่มีฟิลด์ EN)</li>
+    </ul>
+
+    <h3>ขั้นตอน</h3>
+    <ol>
+      <li>ค้นหาผู้ป่วยด้วย HN</li>
+      <li>กด <strong>ส่ง Doctor Assist</strong></li>
+      <li>ตรวจ HN / ชื่อ / VN ล่าสุด</li>
+      <li>กด <strong>ส่งข้อมูล</strong></li>
+      <li>อ่านสถานะ: <code>200 success</code> = สำเร็จ; <code>401</code> = client-id/secret-key ไม่ถูกต้อง</li>
+    </ol>
+
+    <p class="notice warning"><strong>คำเตือน:</strong> ข้อมูลผู้ป่วยจะออกจากโรงพยาบาล ต้องได้รับอนุญาตตามนโยบาย PDPA/PHI และควรจำกัด network egress</p>
+    <p>รายละเอียดเพิ่มเติม: <code>DOCTOR_ASSIST.md</code></p>
   </section>
 
   <section id="update">
@@ -523,6 +561,10 @@ cargo build --release
       <figure class="shot">
         <img src="images/mantis-report.png" alt="ฟอร์มแจ้งปัญหา Mantis" loading="lazy">
         <figcaption><strong>แจ้งปัญหา / ขอฟังก์ชันใหม่</strong> — ส่ง POST ไป Mantis API</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="images/doctor-assist.png" alt="หน้าต่างส่งข้อมูลไป Doctor Assist" loading="lazy">
+        <figcaption><strong>ส่ง Doctor Assist</strong> — ตั้งค่า client-id/secret-key/hcode และส่งประวัติล่าสุด (ค่าตัวอย่าง)</figcaption>
       </figure>
     </div>
   </section>
