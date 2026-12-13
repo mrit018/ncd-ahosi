@@ -282,7 +282,7 @@
       <li>ไม่มี CID, ยังไม่ลงทะเบียน NCD, คลินิกที่ลงทะเบียน, VN ล่าสุด, ข้อมูลผู้ป่วย</li>
       <li>สี: แดง = เฝ้าระวัง, เหลือง = ควรติดตาม, ฟ้า = ข้อมูล, เขียว = ปกติ</li>
       <li>ช่องว่างที่เหลือแสดงเป็นการ์ดว่าง; <code>NCD_START_TAB=2</code> เปิดแท็บนี้ตอนเริ่ม</li>
-      <li><strong>API ภายนอก:</strong> ตั้ง <code>SQL API</code> และ <code>Message API</code> ในหน้าตั้งค่า หรือ env <code>NCD_ALERT_SQL_API</code> / <code>NCD_ALERT_MESSAGE_API</code>; เรียก <code>GET ?hn=&amp;cid=&amp;database=</code></li>
+      <li><strong>API ภายนอก:</strong> ตั้ง <code>SQL API</code> และ <code>Message API</code> ในหน้าตั้งค่า หรือ env <code>NCD_ALERT_SQL_API</code> / <code>NCD_ALERT_MESSAGE_API</code>; เรียกด้วย <code>POST</code> JSON <code>{"hn","cid","database","client_version"}</code></li>
       <li>SQL API ตอบ <code>{"queries":[{"title","level","sql"}]}</code> — SQL ต้องเป็น SELECT/WITH เดียว มี <code>{{HN}}</code>; ระบบปฏิเสธ <code>;</code>, comment, DDL/DML, sleep</li>
       <li>Message API ตอบ <code>{"messages":[{"title","body","level"}]}</code>; ระดับ <code>danger/warning/info/ok</code></li>
       <li>Token (ถ้ามี) ใช้ <code>NCD_ALERT_TOKEN</code> หรือ <code>ALERT_API_TOKEN</code>; ควรใช้ HTTPS และ DB user แบบ read-only</li>
