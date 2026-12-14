@@ -349,7 +349,7 @@ C:\ncd71\ncd.exe 0000004 +vn</code></pre>
     <h2>11. ตรวจสอบการเสียชีวิต — Death Registry API</h2>
     <p><strong>ปุ่ม “ทะเบียนผู้เสียชีวิต”</strong> บนหน้าหลัก → เรื่องแรก <strong>1. ตรวจสอบการเสียชีวิต</strong>.</p>
     <p>ปุ่ม <strong>ปิด</strong> (มุมขวาล่างของฟอร์ม) กลับสู่หน้าหลัก; ปุ่ม <strong>X</strong> ของหน้าต่างก็ปิดได้เช่นกัน</p>
-    <p>เปิด <strong>ตรวจสอบการเสียชีวิตอัตโนมัติเมื่อเปิดฟอร์ม</strong> ได้; โปรแกรมจำค่าไว้ใน <code>ncd-rust-preferences.json</code> และจะเรียก API ทันทีเมื่อเปิดฟอร์มถ้ามี PID/CID + X-API-Key</p>
+    <p>เปิด <strong>ตรวจสอบการเสียชีวิตอัตโนมัติเมื่อเปิดฟอร์ม</strong> ได้; โปรแกรมจำค่าไว้ใน <code>ncd-rust-preferences.json</code> และจะเรียก API ทันทีเมื่อเปิดฟอร์ม โดยใช้ CID หรือค้น CID จาก HN/VN ที่เติมไว้ให้อัตโนมัติ</p>
     <p>มี checkbox <strong>ตรวจตายอัตโนมัติ</strong> ข้างปุ่มบนหน้าหลักด้วย ใช้ค่าเดียวกัน (ติ๊ก/ไม่ติ๊กที่ใดก็ซิงก์กัน)</p>
 
     <h3>API contract</h3>
@@ -359,6 +359,7 @@ X-API-Key: {api_key}</code></pre>
 
     <ul>
       <li><strong>PID / CID 13 digits</strong>, ไม่ใช่ HOSxP HN. Hyphens / spaces ใช้ได้ถ้าเหลือ digits 13 ตัว.</li>
+      <li>ฟอร์มมีช่อง <strong>HN</strong> และ <strong>VN</strong> เติมจากผู้ป่วยที่ค้นไว้; ถ้า CID ว่าง ระบบจะค้น CID จาก HN หรือ VN ใน HOSxP ก่อนเรียก API</li>
       <li>ถ้ามีแค่ HN ต้องหา <code>patient.hn → patient.cid</code>; หรือกดใช้ CID จากผู้ป่วย; หรือกรอก PID.</li>
       <li>Default base URL <code>http://127.0.0.1:8080</code>.</li>
       <li>API key scope <code>deaths:read</code>; <code>deaths:pid</code> สำหรับ full PID reveal ฝั่ง server แต่ app ไม่ request <code>reveal=true</code>.</li>
