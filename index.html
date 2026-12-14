@@ -684,14 +684,18 @@ cargo build --release
 
   <section id="private-build">
     <h2>Private build (ภายในหน่วยงาน)</h2>
-    <p><strong>public v0.1.34 ไม่มี API URL/token ฝังใน EXE</strong> — อ่านจาก <code>ncd-config.json</code> ตามปกติ</p>
-    <p>private build เป็นไฟล์แยก เช่น <code>ncd-private-0.1.34.exe</code> ฝังค่า API ตอน compile:</p>
-    <ul>
-      <li>Mantis API URL + token</li>
-      <li>Doctor Assist API URL</li>
-      <li>Death API URL + token</li>
-    </ul>
-    <p>ค่าที่ฝังจะ override ค่าใน config และ token ไม่แสดงในหน้าจอ</p>
+    <p><strong>public release v0.1.34 ไม่มี API URL/token ฝังใน EXE</strong> — อ่านจาก <code>ncd-config.json</code> ตามปกติ</p>
+    <p>private build ล่าสุด <strong>v0.1.35</strong> เป็นไฟล์แยก <code>ncd-private-0.1.35.exe</code> ฝังค่า API ตอน compile:</p>
+    <table>
+      <thead><tr><th>รายการ</th><th>ค่า</th></tr></thead>
+      <tbody>
+        <tr><td>Version</td><td><code>0.1.35</code></td></tr>
+        <tr><td>Death API URL</td><td><code>https://deathreg-api.kanpho.go.th</code></td></tr>
+        <tr><td>Mantis / Doctor Assist URL</td><td>ฝังตอน build จาก config</td></tr>
+        <tr><td>Token</td><td>ฝังใน EXE — ไม่แสดงและไม่เขียนในเอกสาร</td></tr>
+      </tbody>
+    </table>
+    <p>ค่าที่ฝังจะ override ค่าใน config</p>
 
     <h3>ตรวจสอบ private build</h3>
     <ul>
