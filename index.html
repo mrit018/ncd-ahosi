@@ -50,6 +50,7 @@
       <li><a href="#update">12. อัปเดตอัตโนมัติ + version</a></li>
       <li><a href="#uninstall">13. ถอนการติดตั้ง</a></li>
       <li><a href="#build">14. Build from source + สร้าง MSI</a></li>
+      <li><a href="#private-build">Private build (ภายในหน่วยงาน)</a></li>
       <li><a href="#screenshots">ภาพหน้าจอโปรแกรม</a></li>
       <li><a href="#troubleshooting">15. Troubleshooting</a></li>
       <li><a href="#security">16. Security + ข้อมูลส่วนตัว</a></li>
@@ -681,9 +682,33 @@ cargo build --release
     </ul>
   </section>
 
+  <section id="private-build">
+    <h2>Private build (ภายในหน่วยงาน)</h2>
+    <p><strong>public v0.1.34 ไม่มี API URL/token ฝังใน EXE</strong> — อ่านจาก <code>ncd-config.json</code> ตามปกติ</p>
+    <p>private build เป็นไฟล์แยก เช่น <code>ncd-private-0.1.34.exe</code> ฝังค่า API ตอน compile:</p>
+    <ul>
+      <li>Mantis API URL + token</li>
+      <li>Doctor Assist API URL</li>
+      <li>Death API URL + token</li>
+    </ul>
+    <p>ค่าที่ฝังจะ override ค่าใน config และ token ไม่แสดงในหน้าจอ</p>
+
+    <h3>ตรวจสอบ private build</h3>
+    <ul>
+      <li>เปิด <strong>ทะเบียนผู้เสียชีวิต</strong> → API base URL ต้องเป็นค่าที่ฝัง</li>
+      <li>ช่อง <code>X-API-Key</code> ว่าง (ใช้ token ที่ฝังไว้)</li>
+      <li>หน้าหลักแสดง <strong>private build · ไม่ตรวจอัปเดตอัตโนมัติ</strong></li>
+      <li><code>ncd-config.json</code> อาจไม่มี <code>death_api_url</code>/token เพราะค่าอยู่ใน EXE</li>
+    </ul>
+
+    <p>ยังต้องมี <code>ncd-config.json</code> สำหรับ DB host/user/password</p>
+    <p class="notice warning">ห้ามเผยแพร่ private EXE — token สามารถถูกดึงจาก binary ได้</p>
+    <p>วิธี build/แจกจ่ายอยู่ใน <code>PRIVATE_BUILD.md</code> ของ source repo (private)</p>
+  </section>
+
   <section id="screenshots">
     <h2>ภาพหน้าจอโปรแกรม</h2>
-    <p class="meta">ภาพจาก v0.1.31/ตัวอย่าง; ไม่มีข้อมูลผู้ป่วยจริง (CID/PID ถูกปิด)</p>
+    <p class="meta">ภาพจาก v0.1.34/ตัวอย่าง; ไม่มีข้อมูลผู้ป่วยจริง (CID/PID ถูกปิด)</p>
     <div class="shots">
       <figure class="shot">
         <img src="images/main.png" alt="หน้าหลัก HOSxP NCD Viewer" loading="lazy">
