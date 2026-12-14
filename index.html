@@ -701,8 +701,8 @@ cargo build --release
     <ul>
       <li>เปิด <strong>ทะเบียนผู้เสียชีวิต</strong> → API base URL ต้องเป็นค่าที่ฝัง</li>
       <li>ช่อง <code>X-API-Key</code> ว่าง (ใช้ token ที่ฝังไว้)</li>
-      <li>หน้าหลักแสดง <strong>private build · ไม่ตรวจอัปเดตอัตโนมัติ</strong></li>
-      <li>เครื่องลูกต้องคัดลอก EXE ใหม่เอง เพราะ private build ปิด auto-update จาก public</li>
+      <li>หน้าหลักแสดง <strong>private build · ไม่ตรวจอัปเดตอัตโนมัติ</strong> (ถ้าไม่ได้ตั้ง internal update URL)</li>
+      <li>ถ้าตั้ง <code>NCD_EMBED_UPDATE_MANIFEST_URL</code> ชี้ internal server จะอัปเดตอัตโนมัติ; ถ้าไม่ตั้งต้องคัดลอก EXE เอง</li>
       <li><code>ncd-config.json</code> อาจไม่มี <code>death_api_url</code>/token เพราะค่าอยู่ใน EXE</li>
     </ul>
 
