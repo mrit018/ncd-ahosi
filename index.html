@@ -385,7 +385,7 @@ $env:API_BASE_URL = 'http://127.0.0.1:8080'</code></pre>
       <li>ตรวจ CID 13 หลักของผู้ป่วยทุกคนกับ Death API (ทีละรายการ)</li>
       <li>มีหน้าต่าง progress และปุ่มหยุด; หยุดอัตโนมัติถ้า 401/403</li>
       <li>รองรับ <code>429 Too Many Requests</code> โดยอ่าน <code>Retry-After</code> แล้วรอ/ลองซ้ำ; หน่วงเริ่มต้น 500 ms</li>
-      <li>บันทึก checkpoint ให้ทำต่อจากรายการล่าสุดอัตโนมัติเมื่อกดหยุด/error</li>
+      <li>บันทึกลำดับล่าสุดไว้ใน <code>run_number.txt</code> ข้าง <code>ncd.exe</code> (fallback <code>%TEMP%</code>) และทำต่อจากรายการถัดไปเมื่อปิดแล้วเปิดใหม่</li>
       <li>ตารางด้านขวาแสดง HN / CID / วันที่เสียชีวิต / สถานะ ของผู้ที่พบว่ามีการเสียชีวิต</li>
       <li>บันทึก log เป็นไฟล์ <code>ncd-death-batch-&lt;time&gt;.txt</code> ข้าง <code>ncd.exe</code> (fallback <code>%TEMP%</code>)</li>
       <li>ถ้าพบว่ามีการเสียชีวิต จะปรับข้อมูลใน transaction:
