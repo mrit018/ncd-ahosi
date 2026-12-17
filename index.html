@@ -380,6 +380,19 @@ $env:API_BASE_URL = 'http://127.0.0.1:8080'</code></pre>
       <li><strong>404 NotFound</strong> = ไม่พบใน Death Registry; <strong>ไม่ได้ยืนยันว่ายังมีชีวิตแน่นอน</strong>.</li>
       <li>400 invalid PID; 401 invalid key; 403 insufficient scope; network / response errors.</li>
     </ul>
+    <h3>ตรวจสอบคนตายทั้งหมด (Death API)</h3>
+    <p><strong>Tools → ตรวจสอบคนตายทั้งหมด (Death API)...</strong></p>
+    <ul>
+      <li>ตรวจ CID 13 หลักของผู้ป่วยทุกคนกับ Death API (ทีละรายการ)</li>
+      <li>มีหน้าต่าง progress และปุ่มหยุด; หยุดอัตโนมัติถ้า 401/403 หรือ error ต่อเนื่อง</li>
+      <li>ถ้าพบว่ามีการเสียชีวิต จะปรับข้อมูลใน transaction:
+        <code>death</code>, <code>patient</code>, <code>person</code>, <code>person_death</code></li>
+      <li>ต้องมี <code>ncause</code> (ICD-10) จาก API; ถ้าไม่มีจะข้ามรายการนั้น</li>
+      <li>ไม่ปรับ <code>clinicmember</code> / <code>ipt</code> อัตโนมัติ</li>
+      <li>ต้องกดยืนยันก่อนเริ่ม; ควรสำรองฐานข้อมูลก่อน</li>
+      <li>รองรับ MySQL/MariaDB เท่านั้น; รายละเอียดอยู่ใน <code>DEATH_BATCH.md</code></li>
+    </ul>
+
     <h3>แจ้งปัญหา / ขอฟังก์ชันใหม่ (Mantis API)</h3>
     <p>ปุ่ม <strong>Mantis</strong> บนแบนเนอร์หัว → เมนู <em>แจ้งปัญหาการใช้งาน</em>, <em>ขอฟังก์ชันใหม่</em>, <em>ตั้งค่า Mantis API URL...</em></p>
     <p>กรอกสรุป + รายละเอียด แล้วโปรแกรมส่ง <code>POST</code> JSON ไปยัง API URL ที่ตั้งไว้:</p>
@@ -734,6 +747,10 @@ cargo build --release
       <figure class="shot">
         <img src="images/death-registry.png" alt="ฟอร์มทะเบียนผู้เสียชีวิต" loading="lazy">
         <figcaption><strong>ทะเบียนผู้เสียชีวิต</strong> — ตรวจ Death Registry API, auto-check และปุ่มปิด</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="images/death-batch.png" alt="หน้าต่างตรวจสอบคนตายทั้งหมด" loading="lazy">
+        <figcaption><strong>ตรวจสอบคนตายทั้งหมด</strong> — progress/หยุด และสรุปผลการปรับข้อมูล 4 ตาราง</figcaption>
       </figure>
       <figure class="shot">
         <img src="images/mantis-report.png" alt="ฟอร์มแจ้งปัญหา Mantis" loading="lazy">
