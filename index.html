@@ -372,7 +372,7 @@ X-API-Key: {api_key}</code></pre>
 $env:DEATH_API_KEY = 'your-api-key'
 # optional fallback:
 $env:API_BASE_URL = 'http://127.0.0.1:8080'</code></pre>
-    <p>ห้ามใส่ key ใน repo / commit. <strong>ค่า API ทั้งหมด</strong> (Death, Mantis, Alert SQL/Message, Doctor Assist) เก็บใน HOSxP <code>sys_var</code> (<code>NCD_DEATH_API_URL</code>, <code>NCD_DEATH_API_TOKEN</code>, ...) และโหลดอัตโนมัติเมื่อเชื่อมต่อ — เครื่องอื่นที่ต่อฐานเดียวกันใช้ค่าเดียวกันไม่ต้องตั้งซ้ำ. <code>ncd-config.json</code> เก็บเฉพาะค่าการเชื่อมต่อฐานข้อมูล. กด <strong>บันทึก API ลงฐานข้อมูล</strong> ในฟอร์มเพื่อบันทึก/แก้ไข. <strong>ไม่แสดง token ในหน้าจอ</strong>; ช่อง X-API-Key ใช้สำหรับ override ชั่วคราว (เว้นว่าง = ใช้ค่าที่บันทึกไว้). ค่าใน <code>sys_value</code> เป็น plain text ควรจำกัดสิทธิ์ฐานข้อมูล</p>
+    <p>ห้ามใส่ key ใน repo / commit. <strong>ค่า API ทั้งหมด</strong> (Death, Mantis, Alert SQL/Message, Doctor Assist) เก็บใน HOSxP <code>sys_var</code> (<code>NCD_DEATH_API_URL</code>, <code>NCD_DEATH_API_TOKEN</code>, ...) และโหลดอัตโนมัติเมื่อเชื่อมต่อ — เครื่องอื่นที่ต่อฐานเดียวกันใช้ค่าเดียวกันไม่ต้องตั้งซ้ำ. <code>sys_var</code> เป็นตารางของ HOSxP: โปรแกรม <strong>ไม่ CREATE/DROP/DELETE</strong> ตาราง/แถว และเขียนเฉพาะ key <code>NCD_*</code> ของตัวเองด้วย <code>INSERT ... ON DUPLICATE KEY UPDATE</code> เท่านั้น. <code>ncd-config.json</code> เก็บเฉพาะค่าการเชื่อมต่อฐานข้อมูล. กด <strong>บันทึก API ลงฐานข้อมูล</strong> ในฟอร์มเพื่อบันทึก/แก้ไข. <strong>ไม่แสดง token ในหน้าจอ</strong>; ช่อง X-API-Key ใช้สำหรับ override ชั่วคราว (เว้นว่าง = ใช้ค่าที่บันทึกไว้). ค่าใน <code>sys_value</code> เป็น plain text ควรจำกัดสิทธิ์ฐานข้อมูล</p>
 
     <h3>Result</h3>
     <ul>
