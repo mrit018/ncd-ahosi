@@ -75,7 +75,8 @@
         <tr><td>Installer</td><td><code>ncd71setup.msi</code></td></tr>
         <tr><td>Installation folder</td><td><code>C:\ncd71\</code></td></tr>
         <tr><td>Application</td><td><code>C:\ncd71\ncd.exe</code></td></tr>
-        <tr><td>Database config</td><td><code>C:\ncd71\ncd-config.json</code> (เมื่อกด Save)</td></tr>
+        <tr><td>Database config</td><td><code>C:\ncd71\ncd-config.json</code> (เฉพาะค่าการเชื่อมต่อฐานข้อมูล)</td></tr>
+        <tr><td>API settings</td><td>ตาราง <code>sys_var</code> ใน HOSxP (<code>NCD_*</code>) — ใช้ร่วมกันทุกเครื่อง</td></tr>
         <tr><td>UI preference</td><td><code>C:\ncd71\ncd-rust-preferences.json</code></td></tr>
         <tr><td>Update backup</td><td><code>C:\ncd71\ncd.exe.previous</code></td></tr>
       </tbody>
@@ -285,7 +286,7 @@
       <li>ไม่มี CID, ยังไม่ลงทะเบียน NCD, คลินิกที่ลงทะเบียน, VN ล่าสุด, ข้อมูลผู้ป่วย</li>
       <li>สี: แดง = เฝ้าระวัง, เหลือง = ควรติดตาม, ฟ้า = ข้อมูล, เขียว = ปกติ</li>
       <li>ช่องว่างที่เหลือแสดงเป็นการ์ดว่าง; <code>NCD_START_TAB=2</code> เปิดแท็บนี้ตอนเริ่ม</li>
-      <li><strong>API ภายนอก:</strong> ตั้ง <code>SQL API</code> และ <code>Message API</code> ในหน้าตั้งค่า หรือ env <code>NCD_ALERT_SQL_API</code> / <code>NCD_ALERT_MESSAGE_API</code>; เรียกด้วย <code>POST</code> JSON <code>{"hn","cid","database","client_version"}</code></li>
+      <li><strong>API ภายนอก:</strong> ตั้ง <code>SQL API</code> และ <code>Message API</code> ในหน้าตั้งค่า (บันทึกใน <code>sys_var</code>: <code>NCD_ALERT_SQL_API</code>, <code>NCD_ALERT_MESSAGE_API</code>) หรือ env <code>NCD_ALERT_SQL_API</code> / <code>NCD_ALERT_MESSAGE_API</code>; เรียกด้วย <code>POST</code> JSON <code>{"hn","cid","database","client_version"}</code></li>
       <li>SQL API ตอบ <code>{"queries":[{"title","level","sql"}]}</code> — SQL ต้องเป็น SELECT/WITH เดียว มี <code>{{HN}}</code>; ระบบปฏิเสธ <code>;</code>, comment, DDL/DML, sleep</li>
       <li>Message API ตอบ <code>{"messages":[{"title","body","level"}]}</code>; ระดับ <code>danger/warning/info/ok</code></li>
       <li>Token (ถ้ามี) ใช้ <code>NCD_ALERT_TOKEN</code> หรือ <code>ALERT_API_TOKEN</code>; ควรใช้ HTTPS และ DB user แบบ read-only</li>
@@ -371,7 +372,7 @@ X-API-Key: {api_key}</code></pre>
 $env:DEATH_API_KEY = 'your-api-key'
 # optional fallback:
 $env:API_BASE_URL = 'http://127.0.0.1:8080'</code></pre>
-    <p>ห้ามใส่ key ใน repo / commit. Key ที่บันทึกใน <code>ncd-config.json</code> จะถูกเข้ารหัส DPAPI และ <strong>ไม่แสดงในหน้าจอ</strong>; ช่อง X-API-Key ในฟอร์มใช้สำหรับ override ชั่วคราวเท่านั้น</p>
+    <p>ห้ามใส่ key ใน repo / commit. <strong>ค่า API ทั้งหมด</strong> (Death, Mantis, Alert SQL/Message, Doctor Assist) เก็บใน HOSxP <code>sys_var</code> (<code>NCD_DEATH_API_URL</code>, <code>NCD_DEATH_API_TOKEN</code>, ...) และโหลดอัตโนมัติเมื่อเชื่อมต่อ — เครื่องอื่นที่ต่อฐานเดียวกันใช้ค่าเดียวกันไม่ต้องตั้งซ้ำ. <code>ncd-config.json</code> เก็บเฉพาะค่าการเชื่อมต่อฐานข้อมูล. กด <strong>บันทึก API ลงฐานข้อมูล</strong> ในฟอร์มเพื่อบันทึก/แก้ไข. <strong>ไม่แสดง token ในหน้าจอ</strong>; ช่อง X-API-Key ใช้สำหรับ override ชั่วคราว (เว้นว่าง = ใช้ค่าที่บันทึกไว้). ค่าใน <code>sys_value</code> เป็น plain text ควรจำกัดสิทธิ์ฐานข้อมูล</p>
 
     <h3>Result</h3>
     <ul>
@@ -408,9 +409,8 @@ Authorization: &lt;token&gt;   # optional
 {"summary":"...","description":"...","category":"Bug",
  "source":"hosxp-ncd-rs","app_version":"0.1.x","os":"windows","database_kind":"MySQL"}</code></pre>
     <ul>
-      <li>ตั้งค่า URL ที่ <strong>Tools → ตั้งค่าการเชื่อมต่อ → Mantis API URL</strong> (เก็บใน <code>ncd-config.json</code>) หรือใช้ env <code>NCD_MANTIS_API_URL</code></li>
-      <li>Token (ถ้ามี) อ่านจาก <code>NCD_MANTIS_TOKEN</code> หรือ <code>MANTIS_API_TOKEN</code>; ไม่บันทึก/print</li>
-      <li>หรือบันทึก token แบบ DPAPI ใน <code>ncd-config.json</code> ผ่านช่อง <strong>Mantis token</strong> ในหน้าตั้งค่า</li>
+      <li>ตั้งค่า URL ที่ <strong>Tools → ตั้งค่าการเชื่อมต่อ → Mantis API URL</strong> (บันทึกเป็น <code>NCD_MANTIS_URL</code> ใน <code>sys_var</code>) หรือใช้ env <code>NCD_MANTIS_API_URL</code></li>
+      <li>Token (ถ้ามี) บันทึกใน <code>NCD_MANTIS_TOKEN</code> (<code>sys_var</code>) หรือใช้ env <code>NCD_MANTIS_TOKEN</code> / <code>MANTIS_API_TOKEN</code>; ไม่ print</li>
       <li><strong>ส่ง error อัตโนมัติ</strong> (เปิดเป็นค่าเริ่มต้น): error ทุกครั้งจะ POST เป็น Bug report พร้อม source/version/OS/ชนิด DB/ข้อความ error; เลข 13 หลักถูก redact, ข้อความซ้ำถูกกัน 10 นาที, สูงสุด 50 ครั้ง/รอบ, และข้ามข้อความ validation ที่ขึ้นต้นด้วย “กรุณา”</li>
       <li>2xx = สำเร็จ; status อื่นจะแสดง HTTP status + ข้อความตอบกลับ (ตัดความยาว)</li>
       <li>ไม่ส่ง HN/CID/รหัสผ่าน/ข้อมูลผู้ป่วยอัตโนมัติ — ส่งเฉพาะ version, OS, ชนิด DB และข้อความที่ผู้ใช้กรอก</li>
@@ -428,7 +428,7 @@ Authorization: &lt;token&gt;   # optional
       <li><strong>client-id</strong> + <strong>secret-key</strong> — จากทีม Doctor Assist</li>
       <li><strong>hcode</strong> — ตัวเลข 5 หลัก</li>
       <li><strong>ชื่อโรงพยาบาล</strong> — ส่งเป็น <code>display</code></li>
-      <li>secret-key เข้ารหัสด้วย Windows DPAPI ใน <code>ncd-config.json</code></li>
+      <li>secret-key และค่าตั้งค่าอื่นบันทึกในตาราง <code>sys_var</code> (<code>NCD_DOCTOR_ASSIST_*</code>) ไม่เก็บใน <code>ncd-config.json</code></li>
     </ul>
 
     <h3>Payload ที่ส่ง</h3>
@@ -880,7 +880,7 @@ cargo build --release
     <h2>16. Security + ข้อมูลส่วนตัว</h2>
     <ul>
       <li>Do not commit DB password / Death API key / GitHub token / patient data.</li>
-      <li><code>ncd-config.json</code> + <code>ncd-rust-preferences.json</code> are local; DB password is DPAPI-encrypted when saved (user-scoped, at-rest only).</li>
+      <li><code>ncd-config.json</code> เก็บเฉพาะค่าการเชื่อมต่อฐานข้อมูล (รหัสผ่าน DPAPI); ค่า API/token อยู่ใน HOSxP <code>sys_var</code>; <code>ncd-rust-preferences.json</code> เป็นค่า UI ภายในเครื่อง</li>
       <li>Protect <code>C:\ncd71\</code>, backups, logs, MSI download + GitHub access.</li>
       <li>Use least-privilege SELECT account; backup + test before any adjustment feature that writes.</li>
       <li>No app printing DB password, GitHub token, Death key; app doesn't print PID errors; some returned patient fields can contain sensitive data on screen.</li>
